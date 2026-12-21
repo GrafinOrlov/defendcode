@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from app.routers.admin import router as admin_router
+from app.routers.audit import router as audit_router
 
 
 from app.database import engine
@@ -23,6 +24,7 @@ app = FastAPI(
 )
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
+app.include_router(audit_router, prefix="/api/v1")
 
 @app.get("/", tags=["System"])
 def root():

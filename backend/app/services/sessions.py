@@ -11,7 +11,7 @@ from app.core.security import (
     password_needs_rehash,
     verify_password,
 )
-from app.models import Role, User, UserSession
+from app.models import AuditLog, Role, User, UserSession
 from app.schemas.auth import LoginRequest, UserResponse
 
 
@@ -86,10 +86,18 @@ class SessionService:
                 + SESSION_LIFETIME
             ),
         )
-
         self.db.add(session)
-        self.db.commit()
 
+        self.db.add(
+            AuditLog(
+                actor_id=user.id,
+                target_user_id=user.id,
+                action="auth.login",
+                source="application",
+            )
+        )
+
+        self.db.commit()
         return self.serialize_user(user, role), token
 
     def get_user(
@@ -120,12 +128,26 @@ class SessionService:
 
         return self.serialize_user(user, role)
 
+   
     def logout(self, token: str) -> None:
-        self.db.execute(
-            delete(UserSession).where(
+        user_id = self.db.execute(
+            delete(UserSession)
+            .where(
                 UserSession.token_hash
                 == hash_session_token(token)
             )
-        )
+            .returning(UserSession.user_id)
+        ).scalar_one_or_none()
+
+        if user_id is not None:
+            self.db.add(
+                AuditLog(
+                    actor_id=user_id,
+                    target_user_id=user_id,
+                    action="auth.logout",
+                    source="application",
+                )
+            )
 
         self.db.commit()
+
