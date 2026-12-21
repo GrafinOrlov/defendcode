@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine
+from app.routers.auth import router as auth_router
 
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ app = FastAPI(
     description="API платформы обучения безопасной веб-разработке",
     version="0.1.0",
 )
-
+app.include_router(auth_router, prefix="/api/v1")
 
 @app.get("/", tags=["System"])
 def root():
