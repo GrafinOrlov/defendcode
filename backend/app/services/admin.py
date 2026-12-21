@@ -169,6 +169,7 @@ class AdminUserService:
 
         # Сериализуем изменения административных аккаунтов.
         self._lock_admin_role()
+        self._set_audit_actor(actor_id)
 
         row = self._get_user_for_update(user_id)
 
@@ -210,6 +211,7 @@ class AdminUserService:
 
         # Все изменения ролей используют одну блокировку.
         self._lock_admin_role()
+        self._set_audit_actor(actor_id)
 
         row = self._get_user_for_update(user_id)
 
@@ -254,3 +256,15 @@ class AdminUserService:
             user,
             new_role_name,
         )
+    
+    def _set_audit_actor(self, actor_id: int) -> None:
+        self.db.execute(
+            select(
+                func.set_config(
+                    "defendcode.actor_id",
+                    str(actor_id),
+                    True,
+                )
+            )
+        )
+
