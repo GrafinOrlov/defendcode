@@ -1,38 +1,43 @@
 
 import logging
+import os
 from typing import Annotated
 
 from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Request,
+    Response,
     status,
 )
-
-import os
-
-from fastapi import Request, Response
+from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
     SESSION_COOKIE_NAME,
     get_current_user,
     require_browser_request,
 )
-from app.schemas.auth import LoginRequest
+from app.database import get_db
+from app.schemas.auth import (
+    LoginRequest,
+    RegisterRequest,
+    UserResponse,
+)
+from app.services.auth import (
+    AuthService,
+    EmailAlreadyExistsError,
+    RoleConfigurationError,
+)
 from app.services.sessions import (
     SESSION_LIFETIME,
     InvalidCredentialsError,
     SessionService,
 )
-
-from sqlalchemy.orm import Session
-
-from app.database import get_db
-from app.schemas.auth import RegisterRequest, UserResponse
-from app.services.auth import (
-    AuthService,
-    EmailAlreadyExistsError,
-    RoleConfigurationError,
+from app.services.rate_limit import (
+    RateLimitExceededError,
+    RateLimitService,
+    WINDOW_SECONDS,
 )
 
 
@@ -43,6 +48,33 @@ router = APIRouter(
     tags=["Authentication"],
 )
 
+COOKIE_PATH = "/api/v1"
+
+COOKIE_SECURE = (
+    os.getenv("SESSION_COOKIE_SECURE", "false").lower()
+    == "true"
+)
+
+
+def get_client_ip(request: Request) -> str:
+    if request.client is None:
+        return "unknown"
+
+    return request.client.host
+
+
+def rate_limit_response() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        detail=(
+            "Слишком много запросов. "
+            "Повторите попытку через минуту."
+        ),
+        headers={
+            "Retry-After": str(WINDOW_SECONDS),
+        },
+    )
+
 
 @router.post(
     "/register",
@@ -51,8 +83,17 @@ router = APIRouter(
 )
 def register(
     data: RegisterRequest,
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
 ):
+    try:
+        RateLimitService(db).check_registration(
+            get_client_ip(request)
+        )
+
+    except RateLimitExceededError:
+        raise rate_limit_response()
+
     service = AuthService(db)
 
     try:
@@ -73,14 +114,6 @@ def register(
         )
 
 
-COOKIE_PATH = "/api/v1"
-
-COOKIE_SECURE = (
-    os.getenv("SESSION_COOKIE_SECURE", "false").lower()
-    == "true"
-)
-
-
 @router.post(
     "/login",
     response_model=UserResponse,
@@ -88,9 +121,19 @@ COOKIE_SECURE = (
 )
 def login(
     data: LoginRequest,
+    request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
 ):
+    try:
+        RateLimitService(db).check_login(
+            email=data.email,
+            ip_address=get_client_ip(request),
+        )
+
+    except RateLimitExceededError:
+        raise rate_limit_response()
+
     try:
         user, token = SessionService(db).login(data)
 
@@ -113,6 +156,50 @@ def login(
     )
 
     return user
+
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
+def me(
+    user: Annotated[
+        UserResponse,
+        Depends(get_current_user),
+    ],
+):
+    return user
+
+
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_browser_request)],
+)
+def logout(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+):
+    token = request.cookies.get(
+        SESSION_COOKIE_NAME
+    )
+
+    if token:
+        SessionService(db).logout(token)
+
+    response = Response(
+        status_code=status.HTTP_204_NO_CONTENT
+    )
+
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path=COOKIE_PATH,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="strict",
+    )
+
+    return response
 
 
 @router.get(

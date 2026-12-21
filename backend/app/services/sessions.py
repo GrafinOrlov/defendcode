@@ -43,6 +43,21 @@ class SessionService:
             is_active=user.is_active,
         )
 
+    def _record_login_failure(
+        self,
+        target_user_id: int | None = None,
+    ) -> None:
+        self.db.add(
+            AuditLog(
+                actor_id=None,
+                target_user_id=target_user_id,
+                action="auth.login_failed",
+                source="application",
+            )
+        )
+
+        self.db.commit()
+
     def login(
         self,
         data: LoginRequest,
@@ -59,6 +74,9 @@ class SessionService:
                 data.password,
                 DUMMY_PASSWORD_HASH,
             )
+
+            self._record_login_failure()
+
             raise InvalidCredentialsError()
 
         user, role = row
@@ -69,6 +87,8 @@ class SessionService:
         )
 
         if not valid_password or not user.is_active:
+            self._record_login_failure(user.id)
+
             raise InvalidCredentialsError()
 
         if password_needs_rehash(user.password_hash):
@@ -86,6 +106,7 @@ class SessionService:
                 + SESSION_LIFETIME
             ),
         )
+
         self.db.add(session)
 
         self.db.add(
@@ -98,6 +119,7 @@ class SessionService:
         )
 
         self.db.commit()
+
         return self.serialize_user(user, role), token
 
     def get_user(
@@ -128,7 +150,6 @@ class SessionService:
 
         return self.serialize_user(user, role)
 
-   
     def logout(self, token: str) -> None:
         user_id = self.db.execute(
             delete(UserSession)
@@ -150,4 +171,3 @@ class SessionService:
             )
 
         self.db.commit()
-
