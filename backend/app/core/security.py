@@ -2,7 +2,9 @@
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from argon2.low_level import Type
-
+import hashlib
+import secrets
+from argon2.exceptions import VerificationError
 
 password_hasher = PasswordHasher(
     time_cost=3,
@@ -27,3 +29,13 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 def password_needs_rehash(password_hash: str) -> bool:
     return password_hasher.check_needs_rehash(password_hash)
+
+
+def generate_session_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_session_token(token: str) -> str:
+    return hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()
