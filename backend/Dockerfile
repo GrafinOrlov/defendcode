@@ -14,6 +14,9 @@ RUN useradd --create-home appuser
 
 COPY --chown=appuser:appuser app ./app
 
+COPY --chown=appuser:appuser migrations ./migrations
+COPY --chown=appuser:appuser alembic.ini .
+
 USER appuser
 
 EXPOSE 8000
