@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router'
 import {
   ShieldCheck,
   LayoutDashboard,
+  BookOpen,
   UserRound,
   LogOut,
   Moon,
@@ -61,6 +62,11 @@ export default function AppLayout({
           <NavLink to="/" end>
             <LayoutDashboard size={19} />
             Главная
+          </NavLink>
+
+          <NavLink to="/learning">
+            <BookOpen size={19} />
+            Обучение
           </NavLink>
 
           <NavLink to="/profile">

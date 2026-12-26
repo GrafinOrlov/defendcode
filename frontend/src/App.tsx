@@ -12,6 +12,7 @@ import { ApiError, authApi } from './api/client'
 import type { User } from './api/client'
 import AuthPage from './pages/AuthPage'
 import AppLayout from './components/AppLayout'
+import LearningPage, { TopicPage } from './pages/LearningPage'
 
 type Theme = 'light' | 'dark'
 
@@ -19,8 +20,14 @@ function Dashboard({ user }: { user: User }) {
   return (
     <>
       <div className="page-heading">
-        <span className="eyebrow">Личный кабинет</span>
-        <h1>Здравствуйте, {user.full_name}!</h1>
+        <span className="eyebrow">
+          Личный кабинет
+        </span>
+
+        <h1>
+          Здравствуйте, {user.full_name}!
+        </h1>
+
         <p className="muted">
           Изучайте методы защиты веб-приложений
           в собственном темпе.
@@ -33,14 +40,19 @@ function Dashboard({ user }: { user: User }) {
             <ShieldCheck size={28} />
           </div>
 
-          <h2>Ваш аккаунт готов к работе</h2>
+          <h2>Начните обучение</h2>
+
           <p className="muted">
-            Учебные материалы и практические задания
-            появятся в следующих версиях приложения.
+            Выберите учебную тему, изучите теорию
+            и проверьте знания.
+            Результаты сохраняются в вашем аккаунте.
           </p>
 
-          <Link to="/profile" className="text-link">
-            Перейти в профиль
+          <Link
+            to="/learning"
+            className="text-link"
+          >
+            Перейти к обучению
             <ArrowRight size={18} />
           </Link>
         </div>
@@ -48,7 +60,6 @@ function Dashboard({ user }: { user: User }) {
     </>
   )
 }
-
 function Profile({ user }: { user: User }) {
   const roleNames = {
     student: 'Обучающийся',
@@ -217,6 +228,16 @@ export default function App() {
         <Route
           path="/"
           element={user && <Dashboard user={user} />}
+        />
+
+        <Route
+          path="/learning"
+          element={<LearningPage />}
+        />
+
+        <Route
+          path="/learning/:slug"
+          element={<TopicPage />}
         />
 
         <Route
