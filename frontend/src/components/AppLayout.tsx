@@ -9,6 +9,7 @@ import {
   LogOut,
   Moon,
   Sun,
+  ChartNoAxesCombined,
 } from 'lucide-react'
 
 import { authApi } from '../api/client'
@@ -67,6 +68,11 @@ export default function AppLayout({
           <NavLink to="/learning">
             <BookOpen size={19} />
             Обучение
+          </NavLink>
+
+          <NavLink to="/analytics">
+          <ChartNoAxesCombined size={19} />
+            Аналитика
           </NavLink>
 
           <NavLink to="/profile">
