@@ -15,6 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 from sqlalchemy import BigInteger
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import CheckConstraint, Index, Text, UniqueConstraint
 
 class Role(Base):
     __tablename__ = "roles"
@@ -214,4 +215,142 @@ class RateLimitBucket(Base):
         DateTime(timezone=True),
         nullable=False,
         index=True,
+    )
+
+class LearningTopic(Base):
+    __tablename__ = "learning_topics"
+    __table_args__ = (
+        CheckConstraint(
+            "passing_score BETWEEN 1 AND 100",
+            name="ck_topic_score",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    slug: Mapped[str] = mapped_column(
+        String(80),
+        unique=True,
+    )
+
+    title: Mapped[str] = mapped_column(String(160))
+    summary: Mapped[str] = mapped_column(String(500))
+    theory: Mapped[str] = mapped_column(Text)
+    cwe_id: Mapped[int] = mapped_column(Integer)
+    position: Mapped[int] = mapped_column(Integer)
+
+    passing_score: Mapped[int] = mapped_column(
+        Integer,
+        server_default="60",
+    )
+
+
+class QuizQuestion(Base):
+    __tablename__ = "quiz_questions"
+    __table_args__ = (
+        UniqueConstraint(
+            "topic_id",
+            "position",
+            name="uq_question_position",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(options) = 'array' "
+            "AND jsonb_array_length(options) BETWEEN 2 AND 10 "
+            "AND correct_option >= 0 "
+            "AND correct_option < jsonb_array_length(options)",
+            name="ck_question_options",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "learning_topics.id",
+            ondelete="CASCADE",
+        ),
+    )
+
+    position: Mapped[int] = mapped_column(Integer)
+    prompt: Mapped[str] = mapped_column(Text)
+    options: Mapped[list[str]] = mapped_column(JSONB)
+    correct_option: Mapped[int] = mapped_column(Integer)
+    explanation: Mapped[str] = mapped_column(Text)
+
+
+class QuizAttempt(Base):
+    __tablename__ = "quiz_attempts"
+    __table_args__ = (
+        CheckConstraint(
+            "score BETWEEN 0 AND 100",
+            name="ck_attempt_score",
+        ),
+        CheckConstraint(
+            "total_questions > 0 AND correct_answers >= 0 "
+            "AND correct_answers <= total_questions",
+            name="ck_attempt_counts",
+        ),
+        Index(
+            "ix_attempt_user_topic_id",
+            "user_id",
+            "topic_id",
+            "id",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        primary_key=True,
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE",
+        ),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "learning_topics.id",
+            ondelete="RESTRICT",
+        ),
+        index=True,
+    )
+
+    score: Mapped[int] = mapped_column(Integer)
+    correct_answers: Mapped[int] = mapped_column(Integer)
+    total_questions: Mapped[int] = mapped_column(Integer)
+    passed: Mapped[bool] = mapped_column(Boolean)
+    feedback: Mapped[list[dict]] = mapped_column(JSONB)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+
+class TheoryCompletion(Base):
+    __tablename__ = "theory_completions"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE",
+        ),
+        primary_key=True,
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "learning_topics.id",
+            ondelete="CASCADE",
+        ),
+        primary_key=True,
+        index=True,
+    )
+
+    completed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
     )

@@ -9,6 +9,8 @@ from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from app.routers.admin import router as admin_router
 from app.routers.audit import router as audit_router
+from app.routers.learning import router as learning_router
+from app.services.learning import LearningError
 
 
 from app.database import engine
@@ -25,6 +27,7 @@ app = FastAPI(
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(audit_router, prefix="/api/v1")
+app.include_router(learning_router,prefix="/api/v1")
 
 @app.get("/", tags=["System"])
 def root():
@@ -74,4 +77,16 @@ async def validation_exception_handler(
     return JSONResponse(
         status_code=422,
         content={"detail": errors},
+    )
+
+@app.exception_handler(LearningError)
+async def learning_exception_handler(
+    request: Request,
+    exc: LearningError,
+):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "detail": exc.detail,
+        },
     )
