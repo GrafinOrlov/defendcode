@@ -16,6 +16,7 @@ from app.routers.graph import router as graph_router
 
 from app.database import engine
 from app.routers.auth import router as auth_router
+from app.routers.recommendations import router as recommendations_router
 
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,7 @@ app.include_router(audit_router, prefix="/api/v1")
 app.include_router(learning_router,prefix="/api/v1")
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(graph_router, prefix="/api/v1")
+app.include_router(recommendations_router,prefix="/api/v1")
 
 @app.get("/", tags=["System"])
 def root():

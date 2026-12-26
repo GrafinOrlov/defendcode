@@ -11,6 +11,7 @@ import {
   Sun,
   ChartNoAxesCombined,
   Network,
+  Compass,
 } from 'lucide-react'
 
 import { authApi } from '../api/client'
@@ -79,6 +80,11 @@ export default function AppLayout({
           <NavLink to="/graph">
           <Network size={19} />
             Граф CWE
+          </NavLink>
+
+          <NavLink to="/recommendations">
+            <Compass size={19} />
+            Рекомендации
           </NavLink>
 
           <NavLink to="/profile">

@@ -1,0 +1,99 @@
+.recommendations-page {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.recommendations-page .page-heading {
+  margin-bottom: 0;
+}
+
+.recommend-panel {
+  padding: 24px;
+  min-width: 0;
+}
+
+.recommend-refresh {
+  justify-self: start;
+}
+
+.recommend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.recommend-row strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.recommend-progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 18px 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--background);
+  accent-color: var(--accent);
+}
+
+.recommend-progress::-webkit-progress-bar {
+  background: var(--background);
+}
+
+.recommend-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+.recommend-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+.recommend-details {
+  padding: 16px;
+  background: var(--background);
+  border-radius: 12px;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.recommend-details summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recommend-details[open] summary {
+  margin-bottom: 16px;
+}
+
+.recommend-details dl {
+  margin-bottom: 0;
+}
+
+.recommend-details dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.recommend-details dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .recommend-panel {
+    padding: 18px;
+  }
+}

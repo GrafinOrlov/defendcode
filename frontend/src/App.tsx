@@ -15,6 +15,8 @@ import AppLayout from './components/AppLayout'
 import LearningPage, { TopicPage } from './pages/LearningPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import GraphPage from './pages/GraphPage'
+import RecommendationsPage from './pages/RecommendationsPage.tsx'
+
 type Theme = 'light' | 'dark'
 
 function Dashboard({ user }: { user: User }) {
@@ -243,6 +245,11 @@ export default function App() {
         <Route
           path="/graph"
           element={<GraphPage />}
+        />
+
+        <Route
+          path="/recommendations"
+          element={<RecommendationsPage />}
         />
 
         <Route
