@@ -14,6 +14,7 @@ import AuthPage from './pages/AuthPage'
 import AppLayout from './components/AppLayout'
 import LearningPage, { TopicPage } from './pages/LearningPage'
 import AnalyticsPage from './pages/AnalyticsPage'
+import GraphPage from './pages/GraphPage'
 type Theme = 'light' | 'dark'
 
 function Dashboard({ user }: { user: User }) {
@@ -238,6 +239,10 @@ export default function App() {
         <Route
           path="/learning/:slug"
           element={<TopicPage />}
+        />
+        <Route
+          path="/graph"
+          element={<GraphPage />}
         />
 
         <Route

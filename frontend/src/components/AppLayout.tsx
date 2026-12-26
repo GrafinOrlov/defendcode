@@ -10,6 +10,7 @@ import {
   Moon,
   Sun,
   ChartNoAxesCombined,
+  Network,
 } from 'lucide-react'
 
 import { authApi } from '../api/client'
@@ -73,6 +74,11 @@ export default function AppLayout({
           <NavLink to="/analytics">
           <ChartNoAxesCombined size={19} />
             Аналитика
+          </NavLink>
+
+          <NavLink to="/graph">
+          <Network size={19} />
+            Граф CWE
           </NavLink>
 
           <NavLink to="/profile">
