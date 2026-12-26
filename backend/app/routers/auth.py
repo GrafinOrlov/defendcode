@@ -1,4 +1,3 @@
-
 import logging
 import os
 from typing import Annotated
@@ -156,50 +155,6 @@ def login(
     )
 
     return user
-
-
-@router.get(
-    "/me",
-    response_model=UserResponse,
-)
-def me(
-    user: Annotated[
-        UserResponse,
-        Depends(get_current_user),
-    ],
-):
-    return user
-
-
-@router.post(
-    "/logout",
-    status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[Depends(require_browser_request)],
-)
-def logout(
-    request: Request,
-    db: Annotated[Session, Depends(get_db)],
-):
-    token = request.cookies.get(
-        SESSION_COOKIE_NAME
-    )
-
-    if token:
-        SessionService(db).logout(token)
-
-    response = Response(
-        status_code=status.HTTP_204_NO_CONTENT
-    )
-
-    response.delete_cookie(
-        key=SESSION_COOKIE_NAME,
-        path=COOKIE_PATH,
-        httponly=True,
-        secure=COOKIE_SECURE,
-        samesite="strict",
-    )
-
-    return response
 
 
 @router.get(

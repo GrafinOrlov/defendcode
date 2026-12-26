@@ -1,122 +1,234 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useEffect, useState } from 'react'
+import {
+  Routes,
+  Route,
+  Navigate,
+  Link,
+} from 'react-router'
+import { ShieldCheck, UserRound, ArrowRight } from 'lucide-react'
 
+import { ApiError, authApi } from './api/client'
+import type { User } from './api/client'
+import AuthPage from './pages/AuthPage'
+import AppLayout from './components/AppLayout'
+
+type Theme = 'light' | 'dark'
+
+function Dashboard({ user }: { user: User }) {
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+      <div className="page-heading">
+        <span className="eyebrow">Личный кабинет</span>
+        <h1>Здравствуйте, {user.full_name}!</h1>
+        <p className="muted">
+          Изучайте методы защиты веб-приложений
+          в собственном темпе.
+        </p>
+      </div>
+
+      <section className="welcome-panel panel">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+          <div className="brand-icon">
+            <ShieldCheck size={28} />
+          </div>
+
+          <h2>Ваш аккаунт готов к работе</h2>
+          <p className="muted">
+            Учебные материалы и практические задания
+            появятся в следующих версиях приложения.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+          <Link to="/profile" className="text-link">
+            Перейти в профиль
+            <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
     </>
   )
 }
 
-export default App
+function Profile({ user }: { user: User }) {
+  const roleNames = {
+    student: 'Обучающийся',
+    teacher: 'Преподаватель',
+    admin: 'Администратор',
+  }
+
+  return (
+    <>
+      <div className="page-heading">
+        <h1>Профиль</h1>
+        <p className="muted">Данные вашей учётной записи</p>
+      </div>
+
+      <section className="panel profile-panel">
+        <div className="brand-icon">
+          <UserRound size={26} />
+        </div>
+
+        <h2>{user.full_name}</h2>
+
+        <dl className="profile-list">
+          <div>
+            <dt>Электронная почта</dt>
+            <dd>{user.email}</dd>
+          </div>
+          <div>
+            <dt>Роль</dt>
+            <dd>{roleNames[user.role]}</dd>
+          </div>
+          <div>
+            <dt>Состояние аккаунта</dt>
+            <dd>{user.is_active ? 'Активен' : 'Заблокирован'}</dd>
+          </div>
+        </dl>
+      </section>
+    </>
+  )
+}
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [sessionError, setSessionError] = useState('')
+
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem('defendcode-theme')
+
+    if (saved === 'light' || saved === 'dark') {
+      return saved
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light'
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('defendcode-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    let active = true
+
+    authApi.me()
+      .then((currentUser) => {
+        if (active) setUser(currentUser)
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+
+        if (!(error instanceof ApiError && error.status === 401)) {
+          setSessionError('Не удалось подключиться к серверу.')
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  function toggleTheme() {
+    setTheme((current) =>
+      current === 'dark' ? 'light' : 'dark',
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <ShieldCheck size={36} />
+        <p>Загрузка DefendCode...</p>
+      </div>
+    )
+  }
+
+  if (sessionError) {
+    return (
+      <div className="loading-screen">
+        <ShieldCheck size={36} />
+        <p>{sessionError}</p>
+        <button
+          className="primary-button"
+          onClick={() => window.location.reload()}
+        >
+          Повторить
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AuthPage
+              key="login"
+              mode="login"
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onLogin={setUser}
+            />
+          )
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AuthPage
+              key="register"
+              mode="register"
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onLogin={setUser}
+            />
+          )
+        }
+      />
+
+      <Route
+        element={
+          user ? (
+            <AppLayout
+              user={user}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onLogout={() => setUser(null)}
+            />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      >
+        <Route
+          path="/"
+          element={user && <Dashboard user={user} />}
+        />
+
+        <Route
+          path="/profile"
+          element={user && <Profile user={user} />}
+        />
+      </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to={user ? '/' : '/login'} replace />}
+      />
+    </Routes>
+  )
+}
