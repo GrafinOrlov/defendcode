@@ -46,3 +46,6 @@ coverage/
 /docs/licenses/NIST.html.*
 /.env
 /.env.moodle-*
+
+# Local development services and secrets
+/.local/

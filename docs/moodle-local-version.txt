@@ -1,0 +1,7 @@
+Moodle source: https://github.com/moodle/moodle.git
+Tag: v4.5.17
+Commit: 9bf85a81cca25af2547355ad8950c40118567833
+PHP image: moodlehq/moodle-php-apache:8.3
+Database image: postgres:16
+Proxy image: nginx:stable-alpine
+These image tags are not immutable digests.

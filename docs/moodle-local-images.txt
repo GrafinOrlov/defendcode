@@ -1,0 +1,3 @@
+["moodlehq/moodle-php-apache:8.3"] | ID=sha256:ef0eb964e9490b1f5d2a0d1afd22182ad46aca2713c7960ca05a87815cef4287 | RepoDigests=["moodlehq/moodle-php-apache@sha256:ef0eb964e9490b1f5d2a0d1afd22182ad46aca2713c7960ca05a87815cef4287"]
+["postgres:16"] | ID=sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084 | RepoDigests=["postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"]
+["nginx:stable-alpine"] | ID=sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce | RepoDigests=["nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce"]

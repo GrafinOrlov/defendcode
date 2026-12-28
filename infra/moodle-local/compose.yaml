@@ -1,0 +1,64 @@
+name: defendcode-moodle
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: moodle
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: ${MOODLE_DB_PASSWORD:?Run prepare_moodle_local.py}
+
+    volumes:
+      - database:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moodle -d moodle"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    image: moodlehq/moodle-php-apache:8.3
+    restart: unless-stopped
+
+    environment:
+      MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD:?Run prepare_moodle_local.py}
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    volumes:
+      - ../../.local/moodle/src:/var/www/html:ro
+      - files:/var/www/moodledata
+      - ./php.ini:/usr/local/etc/php/conf.d/99-defendcode.ini:ro
+
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8100:80"
+
+    depends_on:
+      web:
+        condition: service_healthy
+
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  database:
+  files:
