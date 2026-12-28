@@ -1,0 +1,106 @@
+.as-page {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.as-page .page-heading {
+  margin-bottom: 0;
+}
+
+.as-panel {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.as-refresh {
+  justify-self: start;
+}
+
+.as-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.as-button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.as-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.as-form fieldset {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.as-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.as-form input,
+.as-form select,
+.as-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.as-form textarea {
+  resize: vertical;
+}
+
+.as-page :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.as-note {
+  white-space: pre-wrap;
+}
+
+.as-roster {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.as-student {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.as-student p {
+  margin: 8px 0;
+}
+
+.as-roster .as-row {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .as-panel {
+    padding: 18px;
+  }
+}

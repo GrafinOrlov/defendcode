@@ -1,10 +1,12 @@
 
 from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError
+from argon2.exceptions import (
+    InvalidHashError,
+    VerificationError,
+)
 from argon2.low_level import Type
 import hashlib
 import secrets
-from argon2.exceptions import VerificationError
 
 password_hasher = PasswordHasher(
     time_cost=3,
@@ -23,7 +25,7 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, password_hash: str) -> bool:
     try:
         return password_hasher.verify(password_hash, password)
-    except VerificationError:
+    except (VerificationError, InvalidHashError):
         return False
 
 

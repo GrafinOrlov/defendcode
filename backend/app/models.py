@@ -520,3 +520,48 @@ class XpEvent(Base):
         DateTime(timezone=True),
         server_default=func.now(),
     )
+
+
+class GroupAssignment(Base):
+    __tablename__ = 'group_assignments'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey('study_groups.id', ondelete='CASCADE'),
+    )
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey('learning_topics.id', ondelete='RESTRICT'),
+        index=True,
+    )
+    creator_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='RESTRICT'),
+        index=True,
+    )
+    kind: Mapped[str] = mapped_column(String(16))
+    lab_version: Mapped[int | None] = mapped_column(Integer)
+    note: Mapped[str] = mapped_column(String(1000), default='')
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(),
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('theory', 'quiz', 'lab')",
+            name='ck_assignment_kind',
+        ),
+        CheckConstraint(
+            "(kind = 'lab' AND lab_version IS NOT NULL AND lab_version > 0) "
+            "OR (kind <> 'lab' AND lab_version IS NULL)",
+            name='ck_assignment_version',
+        ),
+        Index(
+            'uq_assignment_active',
+            'group_id', 'topic_id', 'kind',
+            unique=True,
+            postgresql_where=cancelled_at.is_(None),
+        ),
+        Index('ix_assignment_group_id', 'group_id', 'id'),
+    )
+

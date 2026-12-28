@@ -36,3 +36,11 @@ coverage/
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+
+# External datasets
+/data/raw/
+
+# Local backups and downloaded NIST HTML
+*.bak
+/docs/licenses/NIST.html
+/docs/licenses/NIST.html.*

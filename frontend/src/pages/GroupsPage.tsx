@@ -220,6 +220,8 @@ function GroupCard({
         Руководитель: {group.teacher_name}
       </p>
 
+      <p><Link to={`/groups/${group.id}/assignments`}>Назначенные задания →</Link></p>
+
       {group.can_manage ? (
         <>
           <p><Link to={`/groups/${group.id}/results`}>Результаты обучения →</Link></p>

@@ -21,6 +21,8 @@ import type {
 import './admin.css'
 
 const actions: Record<string, string> = {
+  'assignment.created': 'Назначение задания',
+  'assignment.cancelled': 'Отмена назначения',
   'user.role_changed': 'Изменение роли',
   'user.status_changed': 'Изменение статуса',
   'auth.login': 'Вход',

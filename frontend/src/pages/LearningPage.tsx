@@ -486,6 +486,14 @@ function TopicLesson({ slug }: { slug: string }) {
         </div>
       </div>
 
+      <Link
+        className="text-link"
+        to={`/practice/${slug}`}
+        >
+        Выполнить практическое задание
+        <ArrowRight size={18} />
+        </Link>
+
       <section className="panel learning-panel">
         <h2>Теория</h2>
 
