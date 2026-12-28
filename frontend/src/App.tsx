@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import {
   Routes,
@@ -6,17 +5,29 @@ import {
   Navigate,
   Link,
 } from 'react-router'
-import { ShieldCheck, UserRound, ArrowRight } from 'lucide-react'
+import {
+  ShieldCheck,
+  UserRound,
+  ArrowRight,
+} from 'lucide-react'
 
 import { ApiError, authApi } from './api/client'
 import type { User } from './api/client'
+
 import AuthPage from './pages/AuthPage'
 import AppLayout from './components/AppLayout'
-import LearningPage, { TopicPage } from './pages/LearningPage'
+
+import LearningPage, {
+  TopicPage,
+} from './pages/LearningPage'
+
+import PracticePage, {
+  PracticeTaskPage,
+} from './pages/PracticePage'
+
 import AnalyticsPage from './pages/AnalyticsPage'
 import GraphPage from './pages/GraphPage'
-import RecommendationsPage from './pages/RecommendationsPage.tsx'
-import PracticePage, { PracticeTaskPage } from './pages/PracticePage'
+import RecommendationsPage from './pages/RecommendationsPage'
 import ProgressPage from './pages/ProgressPage'
 
 type Theme = 'light' | 'dark'
@@ -65,6 +76,7 @@ function Dashboard({ user }: { user: User }) {
     </>
   )
 }
+
 function Profile({ user }: { user: User }) {
   const roleNames = {
     student: 'Обучающийся',
@@ -76,7 +88,10 @@ function Profile({ user }: { user: User }) {
     <>
       <div className="page-heading">
         <h1>Профиль</h1>
-        <p className="muted">Данные вашей учётной записи</p>
+
+        <p className="muted">
+          Данные вашей учётной записи
+        </p>
       </div>
 
       <section className="panel profile-panel">
@@ -91,13 +106,20 @@ function Profile({ user }: { user: User }) {
             <dt>Электронная почта</dt>
             <dd>{user.email}</dd>
           </div>
+
           <div>
             <dt>Роль</dt>
             <dd>{roleNames[user.role]}</dd>
           </div>
+
           <div>
             <dt>Состояние аккаунта</dt>
-            <dd>{user.is_active ? 'Активен' : 'Заблокирован'}</dd>
+
+            <dd>
+              {user.is_active
+                ? 'Активен'
+                : 'Заблокирован'}
+            </dd>
           </div>
         </dl>
       </section>
@@ -117,7 +139,9 @@ export default function App() {
       return saved
     }
 
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
+    return window.matchMedia(
+      '(prefers-color-scheme: dark)',
+    ).matches
       ? 'dark'
       : 'light'
   })
@@ -132,17 +156,31 @@ export default function App() {
 
     authApi.me()
       .then((currentUser) => {
-        if (active) setUser(currentUser)
-      })
-      .catch((error: unknown) => {
-        if (!active) return
-
-        if (!(error instanceof ApiError && error.status === 401)) {
-          setSessionError('Не удалось подключиться к серверу.')
+        if (active) {
+          setUser(currentUser)
         }
       })
+      .catch((error: unknown) => {
+        if (!active) {
+          return
+        }
+
+        if (
+          error instanceof ApiError &&
+          error.status === 401
+        ) {
+          setUser(null)
+          return
+        }
+
+        setSessionError(
+          'Не удалось подключиться к серверу.',
+        )
+      })
       .finally(() => {
-        if (active) setLoading(false)
+        if (active) {
+          setLoading(false)
+        }
       })
 
     return () => {
@@ -160,6 +198,7 @@ export default function App() {
     return (
       <div className="loading-screen">
         <ShieldCheck size={36} />
+
         <p>Загрузка DefendCode...</p>
       </div>
     )
@@ -169,8 +208,11 @@ export default function App() {
     return (
       <div className="loading-screen">
         <ShieldCheck size={36} />
+
         <p>{sessionError}</p>
+
         <button
+          type="button"
           className="primary-button"
           onClick={() => window.location.reload()}
         >
@@ -182,6 +224,7 @@ export default function App() {
 
   return (
     <Routes>
+      {/* Вход и регистрация отображаются без бокового меню. */}
       <Route
         path="/login"
         element={
@@ -197,16 +240,6 @@ export default function App() {
             />
           )
         }
-      />
-
-      <Route
-        path="/practice"
-        element={<PracticePage />}
-      />
-
-      <Route
-        path="/practice/:slug"
-        element={<PracticeTaskPage />}
       />
 
       <Route
@@ -226,6 +259,7 @@ export default function App() {
         }
       />
 
+      {/* Все внутренние страницы используют общий AppLayout. */}
       <Route
         element={
           user ? (
@@ -242,7 +276,9 @@ export default function App() {
       >
         <Route
           path="/"
-          element={user && <Dashboard user={user} />}
+          element={
+            user ? <Dashboard user={user} /> : null
+          }
         />
 
         <Route
@@ -254,9 +290,25 @@ export default function App() {
           path="/learning/:slug"
           element={<TopicPage />}
         />
+
+        <Route
+          path="/practice"
+          element={<PracticePage />}
+        />
+
+        <Route
+          path="/practice/:slug"
+          element={<PracticeTaskPage />}
+        />
+
         <Route
           path="/graph"
           element={<GraphPage />}
+        />
+
+        <Route
+          path="/analytics"
+          element={<AnalyticsPage />}
         />
 
         <Route
@@ -270,19 +322,22 @@ export default function App() {
         />
 
         <Route
-          path="/analytics"
-          element={<AnalyticsPage />}
-        />
-
-        <Route
           path="/profile"
-          element={user && <Profile user={user} />}
+          element={
+            user ? <Profile user={user} /> : null
+          }
         />
       </Route>
 
+      {/* Неизвестный адрес перенаправляется на доступную страницу. */}
       <Route
         path="*"
-        element={<Navigate to={user ? '/' : '/login'} replace />}
+        element={
+          <Navigate
+            to={user ? '/' : '/login'}
+            replace
+          />
+        }
       />
     </Routes>
   )
