@@ -14,6 +14,7 @@ import {
   Compass,
   Code,
   Trophy,
+  UsersRound,
 } from 'lucide-react'
 
 import { authApi } from '../api/client'
@@ -104,6 +105,11 @@ export default function AppLayout({
           <NavLink to="/progress">
             <Trophy size={19} />
             Прогресс
+          </NavLink>
+          
+          <NavLink to="/groups">
+            <UsersRound size={19} />
+            Учебные группы
           </NavLink>
 
           <NavLink to="/profile">

@@ -17,6 +17,7 @@ import type { User } from './api/client'
 import AuthPage from './pages/AuthPage'
 import AppLayout from './components/AppLayout'
 import AdminPage from './pages/AdminPage'
+import GroupsPage from './pages/GroupsPage'
 
 import LearningPage, {
   TopicPage,
@@ -328,6 +329,12 @@ export default function App() {
             user?.role === 'admin'
               ? <AdminPage user={user} />
               : <Navigate to="/" replace />
+          }
+        />
+        <Route
+          path="/groups"
+          element={
+            user ? <GroupsPage user={user} /> : null
           }
         />
 

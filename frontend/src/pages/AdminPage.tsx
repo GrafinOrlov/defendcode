@@ -26,6 +26,10 @@ const actions: Record<string, string> = {
   'auth.login': 'Вход',
   'auth.logout': 'Выход',
   'auth.login_failed': 'Неудачный вход',
+  'group.created': 'Создание группы',
+  'group.joined': 'Вступление в группу',
+  'group.left': 'Выход из группы',
+  'group.invite_rotated': 'Смена кода группы',
 }
 
 function message(error: unknown) {

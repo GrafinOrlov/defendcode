@@ -1,0 +1,114 @@
+.groups-page {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.groups-page .page-heading {
+  margin-bottom: 0;
+}
+
+.groups-panel {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.groups-row,
+.groups-actions,
+.groups-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.groups-row {
+  justify-content: space-between;
+}
+
+.groups-row h2 {
+  margin: 0;
+}
+
+.groups-form {
+  align-items: end;
+}
+
+.groups-form .groups-field {
+  flex: 1 1 260px;
+}
+
+.groups-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.groups-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.groups-field input[readonly] {
+  font-family: monospace;
+}
+
+.groups-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.groups-button {
+  padding: 11px 15px;
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.groups-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.groups-page button:disabled {
+  cursor: not-allowed;
+}
+
+.groups-members {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.groups-member {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.groups-member p {
+  margin: 6px 0;
+}
+
+.groups-members .groups-row {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .groups-panel {
+    padding: 18px;
+  }
+
+  .groups-form > button {
+    width: 100%;
+  }
+}
