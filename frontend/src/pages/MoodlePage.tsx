@@ -1,3 +1,4 @@
+import MoodleBindings from '../components/MoodleBindings'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, request } from '../api/client'
@@ -109,8 +110,7 @@ export default function MoodlePage() {
         <h1>Подключение Moodle</h1>
 
         <p className="muted">
-          Первый этап интеграции: проверка связи
-          и чтение курсов. Оценки и данные студентов
+          Проверка связи, чтение курсов и сопоставление групп. Оценки и данные студентов
           DefendCode пока не передаются.
         </p>
       </header>
@@ -126,7 +126,7 @@ export default function MoodlePage() {
 
         {config && (
           <>
-            <p>{config.message}</p>
+            <p>{result ? 'Последняя проверка подключения успешна.' : config.message}</p>
 
             {config.url && (
               <p className="moodle-url">
@@ -203,8 +203,7 @@ export default function MoodlePage() {
             Это курсы, в которые он зачислен
             и к которым имеет доступ,
             а не все курсы сайта.
-            Связь с группами DefendCode
-            ещё не настроена.
+            Соответствия группам DefendCode настраиваются ниже.
           </p>
 
           {result.courses.length === 0 && (
@@ -230,6 +229,12 @@ export default function MoodlePage() {
           ))}
         </section>
       )}
+
+      <MoodleBindings
+        courses={result?.courses ?? []}
+        moodleUrl={config?.url ?? null}
+        checked={result !== null}
+      />
 
       <Link to="/admin">
         К администрированию →

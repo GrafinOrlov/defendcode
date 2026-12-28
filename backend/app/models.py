@@ -565,3 +565,26 @@ class GroupAssignment(Base):
         Index('ix_assignment_group_id', 'group_id', 'id'),
     )
 
+
+class MoodleCourseLink(Base):
+    __tablename__ = 'moodle_course_links'
+
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey('study_groups.id', ondelete='CASCADE'),
+        primary_key=True,
+    )
+
+    moodle_url: Mapped[str] = mapped_column(String(2048))
+    course_id: Mapped[int] = mapped_column(BigInteger)
+    course_name: Mapped[str] = mapped_column(String(1000))
+    course_shortname: Mapped[str] = mapped_column(String(500))
+    service_user_id: Mapped[int] = mapped_column(BigInteger)
+    revision: Mapped[str] = mapped_column(String(32))
+    checked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+    )
+
+    updated_by: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='RESTRICT'),
+    )
+
