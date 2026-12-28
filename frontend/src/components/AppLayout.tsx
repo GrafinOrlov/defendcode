@@ -63,6 +63,13 @@ export default function AppLayout({
           <span>Defend<span className="accent">Code</span></span>
         </NavLink>
 
+        {user.role === 'admin' && (
+        <NavLink to="/admin">
+          <ShieldCheck size={19} />
+          Администрирование
+        </NavLink>
+      )}
+
         <nav className="navigation">
           <NavLink to="/" end>
             <LayoutDashboard size={19} />

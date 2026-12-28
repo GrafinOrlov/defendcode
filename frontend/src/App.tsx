@@ -16,6 +16,7 @@ import type { User } from './api/client'
 
 import AuthPage from './pages/AuthPage'
 import AppLayout from './components/AppLayout'
+import AdminPage from './pages/AdminPage'
 
 import LearningPage, {
   TopicPage,
@@ -319,6 +320,15 @@ export default function App() {
         <Route
           path="/progress"
           element={<ProgressPage />}
+        />
+
+        <Route
+          path="/admin"
+          element={
+            user?.role === 'admin'
+              ? <AdminPage user={user} />
+              : <Navigate to="/" replace />
+          }
         />
 
         <Route
