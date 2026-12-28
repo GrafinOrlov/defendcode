@@ -1,3 +1,4 @@
+import GroupAnalyticsPage from './pages/GroupAnalyticsPage'
 import AssignmentsPage from './pages/AssignmentsPage'
 import GroupResultsPage from './pages/GroupResultsPage'
 import { useEffect, useState } from 'react'
@@ -343,6 +344,8 @@ export default function App() {
         <Route path="/groups/:groupId/results" element={<GroupResultsPage />} />
 
         <Route path="/groups/:groupId/assignments" element={<AssignmentsPage />} />
+
+        <Route path="/groups/:groupId/analytics" element={<GroupAnalyticsPage />} />
 
         <Route
           path="/profile"

@@ -224,6 +224,8 @@ function GroupCard({
 
       {group.can_manage ? (
         <>
+          <p><Link to={`/groups/${group.id}/analytics`}>Статистика и CSV →</Link></p>
+
           <p><Link to={`/groups/${group.id}/results`}>Результаты обучения →</Link></p>
 
           <label className="groups-field">

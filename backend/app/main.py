@@ -107,3 +107,7 @@ app.include_router(group_results_router, prefix="/api/v1")
 
 from app.routers.assignments import router as assignments_router
 app.include_router(assignments_router, prefix="/api/v1")
+
+
+from app.routers.group_analytics import router as group_analytics_router
+app.include_router(group_analytics_router, prefix="/api/v1")

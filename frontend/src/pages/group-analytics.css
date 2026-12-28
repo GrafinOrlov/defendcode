@@ -1,0 +1,107 @@
+.ga-page {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.ga-page .page-heading {
+  margin-bottom: 0;
+}
+
+.ga-panel {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ga-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ga-button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ga-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.ga-page button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.ga-metrics {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 210px), 1fr)
+  );
+}
+
+.ga-metrics strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 30px;
+  color: var(--accent);
+}
+
+.ga-scroll {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.ga-chart {
+  display: block;
+  width: 100%;
+  min-width: 450px;
+  max-height: 340px;
+}
+
+.ga-chart text {
+  fill: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.ga-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ga-table th,
+.ga-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.ga-table th:first-child {
+  min-width: 170px;
+}
+
+.ga-table caption {
+  text-align: left;
+  color: var(--muted);
+  padding: 12px 0;
+}
+
+@media (max-width: 760px) {
+  .ga-panel {
+    padding: 18px;
+  }
+
+  .ga-page {
+    gap: 16px;
+  }
+}
