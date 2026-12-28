@@ -16,6 +16,8 @@ import LearningPage, { TopicPage } from './pages/LearningPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import GraphPage from './pages/GraphPage'
 import RecommendationsPage from './pages/RecommendationsPage.tsx'
+import PracticePage, { PracticeTaskPage } from './pages/PracticePage'
+import ProgressPage from './pages/ProgressPage'
 
 type Theme = 'light' | 'dark'
 
@@ -198,6 +200,16 @@ export default function App() {
       />
 
       <Route
+        path="/practice"
+        element={<PracticePage />}
+      />
+
+      <Route
+        path="/practice/:slug"
+        element={<PracticeTaskPage />}
+      />
+
+      <Route
         path="/register"
         element={
           user ? (
@@ -250,6 +262,11 @@ export default function App() {
         <Route
           path="/recommendations"
           element={<RecommendationsPage />}
+        />
+
+        <Route
+          path="/progress"
+          element={<ProgressPage />}
         />
 
         <Route

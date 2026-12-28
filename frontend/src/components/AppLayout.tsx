@@ -12,6 +12,8 @@ import {
   ChartNoAxesCombined,
   Network,
   Compass,
+  Code,
+  Trophy,
 } from 'lucide-react'
 
 import { authApi } from '../api/client'
@@ -72,6 +74,11 @@ export default function AppLayout({
             Обучение
           </NavLink>
 
+          <NavLink to="/practice">
+            <Code size={19} />
+            Практика
+          </NavLink>
+
           <NavLink to="/analytics">
           <ChartNoAxesCombined size={19} />
             Аналитика
@@ -85,6 +92,11 @@ export default function AppLayout({
           <NavLink to="/recommendations">
             <Compass size={19} />
             Рекомендации
+          </NavLink>
+
+          <NavLink to="/progress">
+            <Trophy size={19} />
+            Прогресс
           </NavLink>
 
           <NavLink to="/profile">

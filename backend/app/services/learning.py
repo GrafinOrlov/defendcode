@@ -1,3 +1,4 @@
+from app.services.progress import sync_rewards
 from sqlalchemy import case, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -233,6 +234,7 @@ class LearningService:
         )
 
         self.db.add(attempt)
+        sync_rewards(self.db, user_id)
         self.db.commit()
         self.db.refresh(attempt)
 
@@ -281,6 +283,7 @@ class LearningService:
             )
         )
 
+        sync_rewards(self.db, user_id)
         self.db.commit()
 
         return self.db.get(

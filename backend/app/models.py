@@ -8,10 +8,10 @@ from sqlalchemy import (
     String,
     func,
     true,
-    Integer
+    Integer,
+    Float
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
 from app.database import Base
 from sqlalchemy import BigInteger
 from sqlalchemy.dialects.postgresql import JSONB
@@ -334,23 +334,189 @@ class TheoryCompletion(Base):
     __tablename__ = "theory_completions"
 
     user_id: Mapped[int] = mapped_column(
-        ForeignKey(
-            "users.id",
-            ondelete="CASCADE",
-        ),
+        ForeignKey("users.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
     topic_id: Mapped[int] = mapped_column(
-        ForeignKey(
-            "learning_topics.id",
-            ondelete="CASCADE",
-        ),
+        ForeignKey("learning_topics.id", ondelete="CASCADE"),
         primary_key=True,
         index=True,
     )
 
     completed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+
+class DataSource(Base):
+    __tablename__ = "data_sources"
+
+    code: Mapped[str] = mapped_column(String(32), primary_key=True)
+    publisher: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str] = mapped_column(Text)
+    license_url: Mapped[str] = mapped_column(Text)
+
+
+class ImportRun(Base):
+    __tablename__ = "import_runs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+
+    source_code: Mapped[str] = mapped_column(
+        ForeignKey("data_sources.code", ondelete="RESTRICT"),
+        index=True,
+    )
+
+    version: Mapped[str] = mapped_column(String(32))
+    source_date: Mapped[str] = mapped_column(String(80))
+    sha256: Mapped[str] = mapped_column(String(64))
+    counts: Mapped[dict] = mapped_column(JSONB)
+
+    loaded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+
+class CweWeakness(Base):
+    __tablename__ = "cwe_weaknesses"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        autoincrement=False,
+    )
+
+    name: Mapped[str] = mapped_column(Text)
+    abstraction: Mapped[str] = mapped_column(String(50))
+    status: Mapped[str] = mapped_column(String(50))
+
+
+class CweRelation(Base):
+    __tablename__ = "cwe_relations"
+
+    source_id: Mapped[int] = mapped_column(
+        ForeignKey("cwe_weaknesses.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    target_id: Mapped[int] = mapped_column(
+        ForeignKey("cwe_weaknesses.id", ondelete="CASCADE"),
+        primary_key=True,
+        index=True,
+    )
+
+    nature: Mapped[str] = mapped_column(String(50), primary_key=True)
+    view_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+
+
+class CveRecord(Base):
+    __tablename__ = "cve_records"
+
+    __table_args__ = (
+        CheckConstraint(
+            "cvss31 BETWEEN 0 AND 10",
+            name="ck_cve_cvss31",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    feed_year: Mapped[int] = mapped_column(Integer, index=True)
+
+    published: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        index=True,
+    )
+
+    modified: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+    )
+
+    status: Mapped[str] = mapped_column(String(50))
+    cvss31: Mapped[float | None] = mapped_column(Float)
+    cvss31_source: Mapped[str | None] = mapped_column(Text)
+
+
+class CveWeakness(Base):
+    __tablename__ = "cve_weaknesses"
+
+    cve_id: Mapped[str] = mapped_column(
+        ForeignKey("cve_records.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    cwe_id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+
+class LabAttempt(Base):
+    __tablename__ = "lab_attempts"
+
+    __table_args__ = (
+        Index(
+            "ix_lab_attempt_user_topic_version_id",
+            "user_id",
+            "topic_id",
+            "task_version",
+            "id",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        primary_key=True,
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+    )
+
+    topic_id: Mapped[int] = mapped_column(
+        ForeignKey("learning_topics.id", ondelete="RESTRICT"),
+        index=True,
+    )
+
+    task_version: Mapped[int] = mapped_column(Integer)
+
+    source: Mapped[str] = mapped_column(Text)
+    passed: Mapped[bool] = mapped_column(Boolean)
+    feedback: Mapped[list[dict]] = mapped_column(JSONB)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+
+class XpEvent(Base):
+    __tablename__ = 'xp_events'
+
+    __table_args__ = (
+        CheckConstraint(
+            'points > 0',
+            name='ck_xp_positive',
+        ),
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='CASCADE'),
+        primary_key=True,
+    )
+
+    event_key: Mapped[str] = mapped_column(
+        String(80),
+        primary_key=True,
+    )
+
+    points: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(220))
+
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
     )

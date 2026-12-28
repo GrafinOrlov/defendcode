@@ -13,6 +13,8 @@ from app.routers.learning import router as learning_router
 from app.services.learning import LearningError
 from app.routers.catalog import router as catalog_router
 from app.routers.graph import router as graph_router
+from app.routers.practice import router as practice_router
+from app.routers.progress import router as progress_router
 
 from app.database import engine
 from app.routers.auth import router as auth_router
@@ -33,6 +35,8 @@ app.include_router(learning_router,prefix="/api/v1")
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(graph_router, prefix="/api/v1")
 app.include_router(recommendations_router,prefix="/api/v1")
+app.include_router(practice_router, prefix="/api/v1")
+app.include_router(progress_router,prefix="/api/v1")
 
 @app.get("/", tags=["System"])
 def root():
