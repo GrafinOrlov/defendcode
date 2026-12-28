@@ -44,3 +44,5 @@ coverage/
 *.bak
 /docs/licenses/NIST.html
 /docs/licenses/NIST.html.*
+/.env
+/.env.moodle-*

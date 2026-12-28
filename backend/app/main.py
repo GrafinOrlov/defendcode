@@ -111,3 +111,7 @@ app.include_router(assignments_router, prefix="/api/v1")
 
 from app.routers.group_analytics import router as group_analytics_router
 app.include_router(group_analytics_router, prefix="/api/v1")
+
+
+from app.routers.moodle import router as moodle_router
+app.include_router(moodle_router, prefix="/api/v1")

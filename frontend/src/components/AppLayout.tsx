@@ -112,6 +112,10 @@ export default function AppLayout({
             Учебные группы
           </NavLink>
 
+          {user.role === "admin" && (
+            <NavLink to="/moodle"><ShieldCheck size={19} />Moodle</NavLink>
+          )}
+
           <NavLink to="/profile">
             <UserRound size={19} />
             Профиль

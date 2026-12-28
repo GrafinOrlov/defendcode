@@ -21,6 +21,7 @@ import type {
 import './admin.css'
 
 const actions: Record<string, string> = {
+  'moodle.connection_checked': 'Проверка подключения Moodle',
   'assignment.created': 'Назначение задания',
   'assignment.cancelled': 'Отмена назначения',
   'user.role_changed': 'Изменение роли',
