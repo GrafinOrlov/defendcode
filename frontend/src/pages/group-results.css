@@ -1,0 +1,142 @@
+.gr-page {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.gr-page .page-heading {
+  margin-bottom: 0;
+}
+
+.gr-panel {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gr-refresh {
+  justify-self: start;
+}
+
+.gr-row,
+.gr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.gr-row {
+  justify-content: space-between;
+}
+
+.gr-row h2,
+.gr-row h3 {
+  margin: 0;
+}
+
+.gr-metrics {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 210px), 1fr)
+  );
+  gap: 16px;
+}
+
+.gr-metrics strong {
+  display: block;
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 30px;
+}
+
+.gr-button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.gr-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.gr-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.gr-details {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.gr-scroll {
+  overflow-x: auto;
+}
+
+.gr-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.gr-table caption {
+  text-align: left;
+  padding: 12px 0;
+  color: var(--muted);
+}
+
+.gr-table th,
+.gr-table td {
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.gr-table small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.gr-page progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 16px 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--background);
+  accent-color: var(--accent);
+}
+
+.gr-page progress::-webkit-progress-bar {
+  background: var(--background);
+}
+
+.gr-page progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.gr-page progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .gr-panel {
+    padding: 18px;
+  }
+
+  .gr-page {
+    gap: 16px;
+  }
+}

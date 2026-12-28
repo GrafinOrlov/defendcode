@@ -100,3 +100,6 @@ async def learning_exception_handler(
             "detail": exc.detail,
         },
     )
+
+from app.routers.group_results import router as group_results_router
+app.include_router(group_results_router, prefix="/api/v1")

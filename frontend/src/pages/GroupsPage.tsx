@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from '../api/client'
@@ -221,6 +222,8 @@ function GroupCard({
 
       {group.can_manage ? (
         <>
+          <p><Link to={`/groups/${group.id}/results`}>Результаты обучения →</Link></p>
+
           <label className="groups-field">
             Код приглашения
 

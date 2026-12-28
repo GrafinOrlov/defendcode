@@ -1,3 +1,4 @@
+import GroupResultsPage from './pages/GroupResultsPage'
 import { useEffect, useState } from 'react'
 import {
   Routes,
@@ -337,6 +338,8 @@ export default function App() {
             user ? <GroupsPage user={user} /> : null
           }
         />
+
+        <Route path="/groups/:groupId/results" element={<GroupResultsPage />} />
 
         <Route
           path="/profile"
