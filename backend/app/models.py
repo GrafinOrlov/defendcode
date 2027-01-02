@@ -588,3 +588,48 @@ class MoodleCourseLink(Base):
         ForeignKey('users.id', ondelete='RESTRICT'),
     )
 
+
+
+
+from sqlalchemy import ForeignKeyConstraint
+
+
+class MoodleStudentLink(Base):
+    __tablename__ = 'moodle_student_links'
+
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey('moodle_course_links.group_id', ondelete='CASCADE'),
+        primary_key=True,
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
+
+    moodle_user_id: Mapped[int] = mapped_column(BigInteger)
+    moodle_name: Mapped[str] = mapped_column(String(1000))
+    course_revision: Mapped[str] = mapped_column(String(32))
+    revision: Mapped[str] = mapped_column(String(32))
+
+    checked_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+    )
+
+    updated_by: Mapped[int] = mapped_column(
+        ForeignKey('users.id', ondelete='RESTRICT'),
+    )
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ['group_id', 'user_id'],
+            ['group_members.group_id', 'group_members.user_id'],
+            ondelete='CASCADE',
+            name='fk_moodle_student_membership',
+        ),
+        UniqueConstraint(
+            'group_id',
+            'moodle_user_id',
+            name='uq_moodle_student_remote',
+        ),
+    )

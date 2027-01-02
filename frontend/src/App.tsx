@@ -1,3 +1,4 @@
+import MoodleStudentsPage from './pages/MoodleStudentsPage'
 import MoodlePage from './pages/MoodlePage'
 import GroupAnalyticsPage from './pages/GroupAnalyticsPage'
 import AssignmentsPage from './pages/AssignmentsPage'
@@ -349,6 +350,8 @@ export default function App() {
         <Route path="/groups/:groupId/analytics" element={<GroupAnalyticsPage />} />
 
         <Route path="/moodle" element={user?.role === "admin" ? <MoodlePage /> : <Navigate to="/" replace />} />
+
+        <Route path="/moodle/groups/:groupId/students" element={user?.role === "admin" ? <MoodleStudentsPage /> : <Navigate to="/" replace />} />
 
         <Route
           path="/profile"

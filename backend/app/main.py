@@ -119,3 +119,7 @@ app.include_router(moodle_router, prefix="/api/v1")
 
 from app.routers.moodle_links import router as moodle_links_router
 app.include_router(moodle_links_router, prefix="/api/v1")
+
+
+from app.routers.moodle_students import router as moodle_students_router
+app.include_router(moodle_students_router, prefix="/api/v1")

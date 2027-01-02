@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, request } from '../api/client'
 import './moodle-bindings.css'
@@ -67,6 +68,8 @@ function GroupBinding({
   return (
     <article className="mb-group">
       <h3>{group.name}</h3>
+      {group.link && <p><Link to={`/moodle/groups/${group.id}/students`}>Сопоставить студентов →</Link></p>}
+
 
       <p className="muted">
         Группа #{group.id}

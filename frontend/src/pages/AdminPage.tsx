@@ -21,6 +21,8 @@ import type {
 import './admin.css'
 
 const actions: Record<string, string> = {
+  'moodle.student_linked': 'Сопоставление студента Moodle',
+  'moodle.student_unlinked': 'Удаление сопоставления студента',
   'moodle.course_linked': 'Связь группы с курсом Moodle',
   'moodle.course_unlinked': 'Удаление связи группы с Moodle',
   'moodle.connection_checked': 'Проверка подключения Moodle',

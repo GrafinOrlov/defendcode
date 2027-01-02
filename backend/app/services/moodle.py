@@ -134,6 +134,7 @@ class MoodleCheck(BaseModel):
 
 
 class MoodleClient:
+    allowed_functions = FUNCTIONS
     def __init__(
         self,
         config: MoodleConfig,
@@ -143,7 +144,7 @@ class MoodleClient:
         self.transport = transport
 
     def _call(self, client, function, **params):
-        if function not in FUNCTIONS:
+        if function not in self.allowed_functions:
             raise MoodleError(
                 'function',
                 'Функция не разрешена адаптером.',
